@@ -19,9 +19,9 @@ export class ArchiveLoader implements ImageLoader {
     }
     let entryNames = minizip.GetEntryNames();
     if (ArchiveLoader.needsGBKDecoding(entryNames)) {
-      // 文件名非UTF-8，用GBK重新打开
-      // @ohos/minizip 的 bug: SetCharEncoding 对 UTF-8 条目也强制转码
-      // 所以只有检测到确实是 GBK 时才设置
+      // 文件名非UTF-8，用GBK重新打开。
+      // 仍需先探测：@ohos/minizip 1.0.6 虽跳过带 UTF-8 标志的条目，但对“无标志的 UTF-8 文件名”
+      // 按 GBK 转码失败时会中断遍历（AddEntryInfo 返回 false 后 break），导致丢文件。
       minizip = new MinizipNative(file);
       minizip.SetCharEncoding(936)
       if (minizip.Open() != 0) {
